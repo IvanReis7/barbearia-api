@@ -1,0 +1,75 @@
+// Clientes
+###
+POST https://localhost:7232/api/clients
+Content-Type: application/json
+
+{
+  "name": "Luiz",
+  "phone": "33499-9779",
+  "email": "email@email.com"
+}
+
+###
+GET https://localhost:7232/api/clients
+Content-Type: application/json
+
+
+// Barbeiros
+###
+GET https://localhost:7232/api/barbers
+Content-Type: application/json
+
+###
+POST https://localhost:7232/api/barbers
+Content-Type: application/json
+
+{
+  "name": "Manoel",
+  "phone": "44499-9779",
+  "email": "manoel@email.com"
+}
+
+
+// Barbearias
+###
+GET https://localhost:7232/api/barbershop
+Content-Type: application/json
+
+###
+POST https://localhost:7232/api/barbershop
+Content-Type: application/json
+
+{
+  "name": "Manoel",
+  "phone": "44499-9779",
+  "email": "manoel@email.com",
+  "Address": {
+    "street": "José Bavato",
+    "Cep": "87140000",
+    "State": "PR",
+    "City": "Paiçandu",
+    "Neighborhood": "Pioneiro",
+    "Number": "540"
+  }
+}
+
+
+// Auth
+###
+POST https://localhost:7232/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "ivan@gmail.com",
+  "password": "ivanXp55"
+}
+
+###
+POST https://localhost:7232/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "ivan@gmail.com",
+  "name": "Ivan",
+  "password": "ivanXp55"
+}

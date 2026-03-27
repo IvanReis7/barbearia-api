@@ -1,0 +1,62 @@
+# =========================
+# BUILD
+# =========================
+bin/
+obj/
+out/
+
+# =========================
+# VISUAL STUDIO / RIDER
+# =========================
+.vs/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# =========================
+# LOGS
+# =========================
+*.log
+
+# =========================
+# ARQUIVOS TEMPORÁRIOS
+# =========================
+*.tmp
+*.temp
+
+# =========================
+# CONFIG LOCAL (IMPORTANTE 🔥)
+# =========================
+appsettings.Development.json
+appsettings.Local.json
+
+# =========================
+# SEGREDOS / ENV
+# =========================
+.env
+.env.*
+
+# =========================
+# NODE (caso use React no front)
+# =========================
+node_modules/
+dist/
+build/
+
+# =========================
+# SISTEMA OPERACIONAL
+# =========================
+.DS_Store
+Thumbs.db
+
+# =========================
+# TESTES
+# =========================
+TestResults/
+
+# =========================
+# COVERAGE
+# =========================
+coverage/
