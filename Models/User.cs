@@ -12,8 +12,6 @@ public class User
 
     public string Role { get; set; } = "Barber";
 
-    public string? BarbershopId { get; set; }
-
     public string Name { get; set; } = null!;
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;

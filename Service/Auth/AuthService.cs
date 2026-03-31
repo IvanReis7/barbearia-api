@@ -3,6 +3,11 @@
 using MongoDB.Driver;
 using WebApi.Data;
 using WebApi.DTOs.Auth;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
+using WebApi.Config;
 
 namespace WebApi.Services.Auth;
 
@@ -38,12 +43,17 @@ public class AuthService
         return user;
     }
 
-    public async Task<User?> Login(LoginDto dto)
+    public async Task<string?> Login(User user, JwtSettings jwtSettings)
+    {
+        return GenerateToken(user, jwtSettings);
+    }
+
+    public async Task<User?> GetUserValidated(LoginDto dto)
     {
         var user = await _context.Users.Find(u => u.Email == dto.Email)
         .FirstOrDefaultAsync();
 
-        if(user == null)
+        if (user == null)
         {
             return null;
         }
@@ -56,5 +66,27 @@ public class AuthService
         }
 
         return user;
+    }
+
+    private string GenerateToken(User user, JwtSettings jwtSettings)
+    {
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings.Secret));
+        var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+
+        var Claims = new[]
+        {
+            new Claim(ClaimTypes.NameIdentifier, user.Id!),
+            new Claim(ClaimTypes.Email,user.Email),
+            new Claim(ClaimTypes.Role,user.Role)
+        };
+
+        var token = new JwtSecurityToken(
+            issuer: jwtSettings.Issuer,
+            audience: jwtSettings.Audience,
+            claims: Claims,
+            expires: DateTime.UtcNow.AddHours(2),
+            signingCredentials: creds
+        );
+        return new JwtSecurityTokenHandler().WriteToken(token);
     }
 }

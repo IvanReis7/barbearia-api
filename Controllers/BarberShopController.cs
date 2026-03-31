@@ -1,7 +1,10 @@
 
 
 
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using WebApi.DTOs;
 using WebApi.Models;
 using WebApi.Services;
 
@@ -18,17 +21,27 @@ public class BarberShopController : ControllerBase
     {
         _service = service;
     }
-
+    [Authorize]
     [HttpGet]
     public async Task<IActionResult> GetBarbershops()
     {
         var barbershops = await _service.GetBarbershops();
         return Ok(barbershops);
     }
-
-    public async Task<IActionResult> CreateBarbershop([FromBody] Barbershop barbershop)
+    [Authorize]
+    [HttpPost]
+    [Route("CreateBarbershopForOwner")]
+    public async Task<IActionResult> CreateBarbershopForOwner([FromBody] CreateBarbershopDto dto)
     {
-        var barbershopCreated = await _service.CreateBarbershop(barbershop);
-        return Ok(barbershopCreated);
+        try
+        {
+            var userIdLogged = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            var barbershopCreated = await _service.CreateBarbershopForOwner(dto, userIdLogged);
+            return Ok(barbershopCreated);
+        }
+        catch (Exception e)
+        {
+            return BadRequest(new { type = "error", message = e.Message });
+        }
     }
 }

@@ -18,17 +18,18 @@ Content-Type: application/json
 ###
 GET https://localhost:7232/api/barbers
 Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjY5YzZlODgyNzc0MWYxZmM1NjYwMDNhMCIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL2VtYWlsYWRkcmVzcyI6Iml2YW5AZ21haWwuY29tIiwiaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS93cy8yMDA4LzA2L2lkZW50aXR5L2NsYWltcy9yb2xlIjoiT3duZXIiLCJleHAiOjE3NzQ4NzkzNjEsImlzcyI6IkJhcmJlckFwaSIsImF1ZCI6IkJhcmJlckFwaSJ9.Yba3AZJONIAJqLtb5QdqttlcViAF9yDFxA3nyIbjS-U
 
 ###
-POST https://localhost:7232/api/barbers
+POST https://localhost:7232/api/barbers/CreateBarberForOwner
 Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjY5Y2FjZTQ4MjYzOTc0NWUyNTk1NjgxMCIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL2VtYWlsYWRkcmVzcyI6Iml2YW5AZ21haWwuY29tIiwiaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS93cy8yMDA4LzA2L2lkZW50aXR5L2NsYWltcy9yb2xlIjoiT3duZXIiLCJleHAiOjE3NzQ5NjUyNTQsImlzcyI6IkJhcmJlckFwaSIsImF1ZCI6IkJhcmJlckFwaSJ9.Bfp4rYZ3LK250gskqntPgsdsxcudM3K4blu07PL8jdY
 
 {
-  "name": "Manoel",
-  "phone": "44499-9779",
-  "email": "manoel@email.com"
+  "name": "Carlinhos",
+  "phone": "449900-9779",
+  "Email": "carlitos@gmail.com"
 }
-
 
 // Barbearias
 ###
@@ -36,20 +37,21 @@ GET https://localhost:7232/api/barbershop
 Content-Type: application/json
 
 ###
-POST https://localhost:7232/api/barbershop
+POST https://localhost:7232/api/barbershop/CreateBarbershopForOwner
 Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjY5Y2FjZTQ4MjYzOTc0NWUyNTk1NjgxMCIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL2VtYWlsYWRkcmVzcyI6Iml2YW5AZ21haWwuY29tIiwiaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS93cy8yMDA4LzA2L2lkZW50aXR5L2NsYWltcy9yb2xlIjoiT3duZXIiLCJleHAiOjE3NzQ5NjUyNTQsImlzcyI6IkJhcmJlckFwaSIsImF1ZCI6IkJhcmJlckFwaSJ9.Bfp4rYZ3LK250gskqntPgsdsxcudM3K4blu07PL8jdY
 
 {
-  "name": "Manoel",
-  "phone": "44499-9779",
-  "email": "manoel@email.com",
+  "name": "Ilan RTeis",
+  "phone": "444009-9879",
+  "email": "Ivanhhhh@email.com",
   "Address": {
-    "street": "José Bavato",
-    "Cep": "87140000",
-    "State": "PR",
-    "City": "Paiçandu",
-    "Neighborhood": "Pioneiro",
-    "Number": "540"
+    "street": "Josué Bauvato",
+    "Cep": "87148000",
+    "State": "UR",
+    "City": "Ubatuba",
+    "Neighborhood": "piriri",
+    "Number": "120"
   }
 }
 
@@ -66,6 +68,18 @@ Content-Type: application/json
 
 ###
 POST https://localhost:7232/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "ivan@gmail.com",
+  "name": "Ivan",
+  "password": "ivanXp55"
+}
+
+
+# criaçao de novos users/barbers
+###
+POST https://localhost:7232/api/register
 Content-Type: application/json
 
 {

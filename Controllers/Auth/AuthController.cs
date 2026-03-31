@@ -1,6 +1,8 @@
 
 
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
+using WebApi.Config;
 using WebApi.DTOs.Auth;
 using WebApi.Services.Auth;
 
@@ -11,10 +13,12 @@ namespace WebApi.Controllers.Auth;
 public class AuthController : ControllerBase
 {
     private readonly AuthService _service;
+    private readonly JwtSettings _jwtSettings;
 
-    public AuthController(AuthService service)
+    public AuthController(AuthService service, IOptions<JwtSettings> jwtOptions)
     {
         _service = service;
+        _jwtSettings = jwtOptions.Value;
     }
 
     [HttpPost("register")]
@@ -43,12 +47,23 @@ public class AuthController : ControllerBase
     [HttpPost("login")]
     public async Task<IActionResult> Login([FromBody] LoginDto dto)
     {
-        var user = await _service.Login(dto);
-
+        var user = await _service.GetUserValidated(dto);
         if (user == null)
+            return Unauthorized(new { message = "Usuario não encontrado" });
+
+        var token = await _service.Login(user, _jwtSettings);
+
+        if (token == null)
+            return Unauthorized(new { message = "Email ou senha inválidos" });
+
+        return Ok(new
         {
-            return Unauthorized("Dados Inválidos");
-        }
-        return Ok(user);
+            User = new
+            {
+                name = user.Name
+            },
+            
+            token
+        });
     }
 }

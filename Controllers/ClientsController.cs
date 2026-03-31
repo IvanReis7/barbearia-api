@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using WebApi.Models;
 using WebApi.Services;
 
@@ -6,15 +7,15 @@ namespace WebApi.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class ClientsController  : ControllerBase
+public class ClientsController : ControllerBase
 {
     private readonly ClientService _service;
 
-    public ClientsController (ClientService service)
+    public ClientsController(ClientService service)
     {
         _service = service;
     }
-
+    [Authorize]
     [HttpGet]
     public async Task<IActionResult> GetClients()
     {
@@ -22,6 +23,7 @@ public class ClientsController  : ControllerBase
         return Ok(clients);
     }
 
+    [Authorize]
     [HttpPost]
     public async Task<IActionResult> CreateClient([FromBody] Client client)
     {
