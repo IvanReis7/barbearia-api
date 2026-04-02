@@ -35,7 +35,7 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hc
 ###
 GET https://localhost:7232/api/barbershop
 Content-Type: application/json
-
+=======
 ###
 POST https://localhost:7232/api/barbershop/CreateBarbershopForOwner
 Content-Type: application/json
@@ -62,7 +62,7 @@ POST https://localhost:7232/api/auth/login
 Content-Type: application/json
 
 {
-  "email": "ivan@gmail.com",
+  "email": "Lucas@gmail.com",
   "password": "ivanXp55"
 }
 
@@ -79,11 +79,28 @@ Content-Type: application/json
 
 # criaçao de novos users/barbers
 ###
-POST https://localhost:7232/api/register
+POST https://localhost:7232/api/auth/register
 Content-Type: application/json
 
 {
-  "email": "ivan@gmail.com",
-  "name": "Ivan",
+  "email": "Lucas@gmail.com",
+  "name": "Lucas",
   "password": "ivanXp55"
+}
+
+
+
+
+
+// serviços
+###
+POST https://localhost:7232/api/service/CreateService
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjY5Y2MxZTZhZTg0OTRlNzI4MTk3NWZiNCIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL2VtYWlsYWRkcmVzcyI6Ikx1Y2FzQGdtYWlsLmNvbSIsImh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vd3MvMjAwOC8wNi9pZGVudGl0eS9jbGFpbXMvcm9sZSI6Ik93bmVyIiwiZXhwIjoxNzc0OTkyMDUzLCJpc3MiOiJCYXJiZXJBcGkiLCJhdWQiOiJCYXJiZXJBcGkifQ.kJVRXZZJG7MtvS1S8VRnNEidpF-gqCcMU_DnGBkyGUY
+
+{
+  "name": "Corte + Barba",
+  "Price": 50,
+  "Duracao": "00:30:00",
+  "BarberIds":["69cad5cc4f7240c1fb0f9f35"]
 }

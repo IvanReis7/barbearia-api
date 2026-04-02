@@ -38,6 +38,7 @@ builder.Services.AddScoped<ClientService>();
 builder.Services.AddScoped<BarberService>();
 builder.Services.AddScoped<BarbershopService>();
 builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<ServiceManagerService>();
 builder.Services.Configure<JwtSettings>(
     builder.Configuration.GetSection("JwtSettings"));
 

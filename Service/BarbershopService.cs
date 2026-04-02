@@ -79,4 +79,10 @@ public class BarbershopService
             throw new Exception($"Conflict on: {string.Join(", ", conflictFields.Distinct())}");
         }
     }
+
+    public async Task<bool> CheckBarbershop(string userIdLogged)
+    {
+        var exists = await _context.Barbershops.Find(b => b.OwnerUserId == userIdLogged).AnyAsync();
+        return exists;
+    }
 }

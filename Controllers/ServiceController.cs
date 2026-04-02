@@ -1,10 +1,14 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using WebApi.DTOs;
+using WebApi.DTOs.Response;
 using WebApi.Services;
 
 namespace WebApi.Controllers;
 
+[ApiController]
+[Route("api/[controller]")]
 public class ServiceController : ControllerBase
 {
     private readonly ServiceManagerService _service;
@@ -16,11 +20,13 @@ public class ServiceController : ControllerBase
 
     [Authorize]
     [HttpPost]
+    [Route("CreateService")]
     public async Task<IActionResult> CreateService(CreateServiceDto dto)
     {
         try
         {
-            var ServiceCreated = await _service.CreateService(dto);
+            var userIdLogged = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            var ServiceCreated = await _service.CreateService(dto,userIdLogged);
             return Ok(new
             {
                 type = "success",
@@ -35,4 +41,13 @@ public class ServiceController : ControllerBase
             });
         }
     }
+    
+    [Authorize]
+    [HttpGet]
+    public async Task<List<ServiceResponseDto>> GetServices()
+    {
+        var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        return await _service.GetServices(userId);
+    }
+
 }

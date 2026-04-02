@@ -44,4 +44,13 @@ public class BarberShopController : ControllerBase
             return BadRequest(new { type = "error", message = e.Message });
         }
     }
+
+    [HttpGet("check-barbershop")]
+    [Authorize]
+    public async Task<IActionResult> CheckBarbershop()
+    {
+        var userIdLogged = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        var hasBarbershop = await _service.CheckBarbershop(userIdLogged);
+        return Ok(new { hasBarbershop });
+    }
 }

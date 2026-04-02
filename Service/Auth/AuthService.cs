@@ -45,7 +45,7 @@ public class AuthService
 
     public async Task<string?> Login(User user, JwtSettings jwtSettings)
     {
-        return GenerateToken(user, jwtSettings);
+        return await GenerateToken(user, jwtSettings);
     }
 
     public async Task<User?> GetUserValidated(LoginDto dto)
@@ -68,25 +68,38 @@ public class AuthService
         return user;
     }
 
-    private string GenerateToken(User user, JwtSettings jwtSettings)
+    private async Task<string> GenerateToken(User user, JwtSettings jwtSettings)
     {
+        string? barbershopId = null;
+
+        barbershopId = await _context.Barbershops
+            .Find(b => b.OwnerUserId == user.Id)
+            .Project(b => b.Id)
+            .FirstOrDefaultAsync();
+
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings.Secret));
         var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
-        var Claims = new[]
+        var claims = new List<Claim>
+    {
+        new Claim(ClaimTypes.NameIdentifier, user.Id!),
+        new Claim(ClaimTypes.Email, user.Email),
+        new Claim(ClaimTypes.Role, user.Role)
+    };
+
+        if (!string.IsNullOrEmpty(barbershopId))
         {
-            new Claim(ClaimTypes.NameIdentifier, user.Id!),
-            new Claim(ClaimTypes.Email,user.Email),
-            new Claim(ClaimTypes.Role,user.Role)
-        };
+            claims.Add(new Claim("barbershopId", barbershopId));
+        }
 
         var token = new JwtSecurityToken(
             issuer: jwtSettings.Issuer,
             audience: jwtSettings.Audience,
-            claims: Claims,
+            claims: claims,
             expires: DateTime.UtcNow.AddHours(2),
             signingCredentials: creds
         );
+
         return new JwtSecurityTokenHandler().WriteToken(token);
     }
 }
