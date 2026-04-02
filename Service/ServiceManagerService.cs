@@ -1,5 +1,3 @@
-
-
 using System.Reflection.Metadata;
 using Microsoft.AspNetCore.DataProtection.AuthenticatedEncryption.ConfigurationModel;
 using Microsoft.AspNetCore.Mvc;
@@ -14,10 +12,12 @@ namespace WebApi.Services;
 public class ServiceManagerService
 {
     private readonly MongoContext _context;
+    private readonly BarbershopService _barbershopService;
 
-    public ServiceManagerService(MongoContext context)
+    public ServiceManagerService(MongoContext context, BarbershopService barbershopService)
     {
         _context = context;
+        _barbershopService = barbershopService;
     }
 
     // public async Task<List<Service>> GetServices()
@@ -27,41 +27,24 @@ public class ServiceManagerService
 
     public async Task<Service> CreateService([FromBody] CreateServiceDto dto, string userIdLogged)
     {
-        await this.ValidateIfTheServiceExists(dto, userIdLogged);
+        await ValidateIfTheServiceExists(dto, userIdLogged);
+        var barbershopId = await _barbershopService.GetBarbershopId(userIdLogged);
 
-        var servico = new Service
+        var service = new Service
         {
             Name = dto.Name,
             Price = dto.Price,
             Duracao = dto.Duracao,
-            BarberIds = dto.BarberIds
+            BarberIds = dto.BarberIds,
+            BarbershopId = barbershopId
         };
-        await _context.Services.InsertOneAsync(servico);
-        return servico;
+        await _context.Services.InsertOneAsync(service);
+        return service;
     }
 
-    public async Task ValidateIfTheServiceExists(CreateServiceDto dto, string userIdLogged)
+    private async Task ValidateIfTheServiceExists(CreateServiceDto dto, string userIdLogged)
     {
-        string? barbershopId = null;
-
-        var isOwner = await _context.Users
-            .Find(u => u.Id == userIdLogged && u.Role == "Owner")
-            .AnyAsync();
-
-        if (isOwner)
-        {
-            barbershopId = await _context.Barbershops
-                .Find(b => b.OwnerUserId == userIdLogged)
-                .Project(b => b.Id)
-                .FirstOrDefaultAsync();
-        }
-        else
-        {
-            barbershopId = await _context.Barbers
-                .Find(b => b.UserId == userIdLogged)
-                .Project(b => b.BarbershopId)
-                .FirstOrDefaultAsync();
-        }
+        var barbershopId = await _barbershopService.GetBarbershopId(userIdLogged);
 
         if (string.IsNullOrEmpty(barbershopId))
             throw new Exception("Barbershop not located");
@@ -94,12 +77,12 @@ public class ServiceManagerService
         var services = await _context.Services.Find(s => s.BarberIds.Contains(userId)).ToListAsync();
 
         return services.Select(s => new ServiceResponseDto
-        {
-            Id = s.Id,
-            Name = s.Name,
-            Duracao = s.Duracao,
-            Price = s.Price
-        })
-        .ToList();
+            {
+                Id = s.Id,
+                Name = s.Name,
+                Duracao = s.Duracao,
+                Price = s.Price
+            })
+            .ToList();
     }
 }

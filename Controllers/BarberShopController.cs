@@ -53,4 +53,12 @@ public class BarberShopController : ControllerBase
         var hasBarbershop = await _service.CheckBarbershop(userIdLogged);
         return Ok(new { hasBarbershop });
     }
+
+    [Authorize]
+    [HttpGet]
+    public async Task<string> GetBarbershopId()
+    {
+        var userIdLogged = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        return await _service.GetBarbershopId(userIdLogged);
+    }
 }
