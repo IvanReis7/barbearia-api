@@ -1,5 +1,3 @@
-
-
 using MongoDB.Driver;
 using WebApi.Data;
 using WebApi.DTOs.Auth;
@@ -8,27 +6,32 @@ using System.Security.Claims;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using WebApi.Config;
+using WebApi.DTOs;
+
 
 namespace WebApi.Services.Auth;
 
 public class AuthService
 {
     private readonly MongoContext _context;
+    private readonly BarberService _barberService;
 
-    public AuthService(MongoContext context)
+    public AuthService(MongoContext context, BarberService barberService)
     {
         _context = context;
+        _barberService = barberService;
     }
 
     public async Task<User> Register(RegisterDto registerDto)
     {
         var exists = await _context.Users.Find(u => u.Email == registerDto.Email)
-        .AnyAsync();
+            .AnyAsync();
 
         if (exists)
         {
             throw new Exception("Email Já Cadastrado");
         }
+
         var hash = BCrypt.Net.BCrypt.HashPassword(registerDto.Password);
 
         var user = new User
@@ -51,7 +54,7 @@ public class AuthService
     public async Task<User?> GetUserValidated(LoginDto dto)
     {
         var user = await _context.Users.Find(u => u.Email == dto.Email)
-        .FirstOrDefaultAsync();
+            .FirstOrDefaultAsync();
 
         if (user == null)
         {
@@ -81,11 +84,11 @@ public class AuthService
         var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
         var claims = new List<Claim>
-    {
-        new Claim(ClaimTypes.NameIdentifier, user.Id!),
-        new Claim(ClaimTypes.Email, user.Email),
-        new Claim(ClaimTypes.Role, user.Role)
-    };
+        {
+            new Claim(ClaimTypes.NameIdentifier, user.Id!),
+            new Claim(ClaimTypes.Email, user.Email),
+            new Claim(ClaimTypes.Role, user.Role)
+        };
 
         if (!string.IsNullOrEmpty(barbershopId))
         {
@@ -101,5 +104,86 @@ public class AuthService
         );
 
         return new JwtSecurityTokenHandler().WriteToken(token);
+    }
+
+    public async Task<bool> ValidateUserIsOwner(string? idUser)
+    {
+        return await _context.Users
+            .Find(u => u.Id == idUser && u.Role == "Owner")
+            .AnyAsync();
+    }
+
+    public async Task<CreateNewBarberDto> CreateNewBarberForBarbershop(CreateNewBarberDto dto, string userId)
+    {
+        using var session = await _context.Client.StartSessionAsync();
+        session.StartTransaction();
+
+        try
+        {
+            await ApplyValidationsCreatingUser(dto, userId);
+            var barbershop = await _context.Barbershops
+                .Find(session, b => b.OwnerUserId == userId)
+                .FirstOrDefaultAsync();
+
+            if (barbershop == null)
+                throw new Exception("No barbershop found for this user");
+
+            var user = await CreateNewUser(dto, userId, session);
+
+            var barber = await _barberService.RegisterNewBarber(dto, user.Id, barbershop.Id, session);
+
+            await session.CommitTransactionAsync();
+
+            return new CreateNewBarberDto
+            {
+                Name = barber.Name,
+                Email = barber.Email,
+                Phone = barber.Phone
+            };
+        }
+        catch
+        {
+            await session.AbortTransactionAsync();
+            throw;
+        }
+    }
+
+    public async Task<User> CreateNewUser(CreateNewBarberDto dto, string userId, IClientSessionHandle session)
+    {
+        var hashPassword = HashPassword(dto.Password);
+
+        var user = new User
+        {
+            Name = dto.Name,
+            Email = dto.Email,
+            PasswordHash = hashPassword,
+            Role = "Barber"
+        };
+
+        await _context.Users.InsertOneAsync(session, user); 
+
+        return user;
+    }
+
+    private async Task<bool> ApplyValidationsCreatingUser(CreateNewBarberDto dto, string userId)
+    {
+        var isOwner = await ValidateUserIsOwner(userId);
+        if (!isOwner)
+        {
+            throw new Exception("Restricted functionality for owners only.");
+        }
+
+        var existingEmail = await _context.Users.Find(b => b.Email.ToLower() == dto.Email.ToLower()).AnyAsync();
+        if (existingEmail)
+        {
+            throw new Exception("User with this email already exists");
+        }
+
+        return true;
+    }
+
+    private string HashPassword(string password)
+    {
+        return BCrypt.Net.BCrypt.HashPassword(password);
     }
 }

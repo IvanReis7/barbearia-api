@@ -1,6 +1,3 @@
-
-
-
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -30,6 +27,23 @@ public class BarbersController : ControllerBase
     }
 
     [Authorize]
+    [HttpGet]
+    [Route("get-barbers-for-owner")]
+    public async Task<IActionResult> GetBarbersForOwner()
+    {
+        try
+        {
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            var barbers = await _service.GetBarbersForOwner(userId);
+            return Ok(barbers);
+        }
+        catch (Exception e)
+        {
+            return BadRequest(new { type = "error", message = e.Message });
+        }
+    }
+
+    [Authorize]
     [HttpPost("CreateBarberForOwner")]
     public async Task<IActionResult> CreateBarberForOwner([FromBody] CreateBarberDto dto)
     {
@@ -43,30 +57,5 @@ public class BarbersController : ControllerBase
         {
             return BadRequest(new { type = "error", message = e.Message });
         }
-
-    }
-
-    [Authorize]
-    [HttpPost("CreateNewBarber")]
-    public async Task<IActionResult> CreateNewBarberForBarbershop([FromBody] CreateNewBarberDto dto)
-    {
-        try
-        {
-            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            var newBarberCreated = await _service.CreateNewBarberForBarbershop(dto, userId);
-            return Ok(new
-            {
-                type = "success",
-                message = "Barber created successfully"
-            });
-        }
-        catch (Exception e)
-        {
-            return BadRequest(new
-            {
-                message = e.Message
-            });
-        }
-
     }
 }

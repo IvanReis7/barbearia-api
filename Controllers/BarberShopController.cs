@@ -56,6 +56,7 @@ public class BarberShopController : ControllerBase
 
     [Authorize]
     [HttpGet]
+    [Route("get-barbershop-id")]
     public async Task<string> GetBarbershopId()
     {
         var userIdLogged = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;

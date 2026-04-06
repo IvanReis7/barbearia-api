@@ -1,6 +1,7 @@
 using MongoDB.Driver;
 using WebApi.Data;
 using WebApi.DTOs;
+using WebApi.DTOs.Response;
 using WebApi.Models;
 using Microsoft.AspNetCore.Mvc;
 using WebApi.Services;
@@ -11,16 +12,34 @@ namespace WebApi.Services;
 public class BarberService
 {
     private readonly MongoContext _context;
+    private readonly BarbershopService _barbershopService;
 
-    public BarberService(MongoContext context)
+    public BarberService(MongoContext context, BarbershopService barbershopService)
     {
         _context = context;
+        _barbershopService = barbershopService;
     }
 
     public async Task<List<Barber>> GetBarbers()
     {
         var barbers = await _context.Barbers.Find(_ => true).ToListAsync();
         return barbers;
+    }
+
+    public async Task<List<BarberResponseDto>> GetBarbersForOwner(string userId)
+    {
+        var barbershopId = await _barbershopService.GetBarbershopId(userId);
+
+        var barbers = await _context.Barbers
+            .Find(b => b.BarbershopId == barbershopId)
+            .ToListAsync();
+        return barbers.Select(b => new BarberResponseDto
+        {
+            Id = b.Id,
+            Name = b.Name,
+            Email = b.Email,
+            Phone = b.Phone
+        }).ToList();
     }
 
     public async Task<Barber> CreateBarberForOwner(CreateBarberDto dto, string userId)
@@ -49,7 +68,7 @@ public class BarberService
         {
             throw new Exception("The logged-in user is already linked to a barbershop.");
         }
-        
+
         var user = await _context.Users.Find(b => b.Id == userId).FirstOrDefaultAsync();
         if (user == null || user.Role != "Owner")
         {
@@ -61,41 +80,10 @@ public class BarberService
             throw new Exception("Email already registered to another member of the barbershop.");
     }
 
-    public async Task<Barber> CreateNewBarberForBarbershop(CreateNewBarberDto dto, string userId)
+    public async Task<Barber> RegisterNewBarber(CreateNewBarberDto dto, string userId, string barbershopId,
+        IClientSessionHandle session)
     {
-        var barbershop = await _context.Barbershops.Find(b => b.OwnerUserId == userId).FirstOrDefaultAsync();
-
-        if (barbershop == null)
-        {
-            throw new Exception("No barbershop found for this user");
-        }
-        var userCreated = await this.RegisterNewUser(dto, userId, barbershop.Id);
-        var barberCreated = await this.RegisterNewBarber(dto, userCreated.Id, barbershop.Id);
-
-        return barberCreated;
-    }
-
-    public async Task<User> RegisterNewUser(CreateNewBarberDto dto, string userId, string barbershopId)
-    {
-        var hash = BCrypt.Net.BCrypt.HashPassword(dto.Password);
-        var exists = await _context.Users.Find(u => u.Email.ToLower() == dto.Email.ToLower()).AnyAsync();
-        if (exists)
-        {
-            throw new Exception("Email already in use");
-        }
-        var user = new User
-        {
-            Email = dto.Email,
-            PasswordHash = hash,
-            Role = "Barber",
-            Name = dto.Name
-        };
-        await _context.Users.InsertOneAsync(user);
-        return user;
-    }
-
-    public async Task<Barber> RegisterNewBarber(CreateNewBarberDto dto, string userId, string barbershopId)
-    {
+        await ApplyValidationsCreatingBarber(dto);
         var barber = new Barber
         {
             Name = dto.Name,
@@ -104,7 +92,25 @@ public class BarberService
             UserId = userId,
             BarbershopId = barbershopId
         };
-        await _context.Barbers.InsertOneAsync(barber);
+        await _context.Barbers.InsertOneAsync(session, barber);
         return barber;
+    }
+
+    public async Task<bool> ApplyValidationsCreatingBarber(CreateNewBarberDto dto)
+    {
+        var existingBarber = await _context.Barbers.Find(b => b.Email.ToLower() == dto.Email.ToLower()).AnyAsync();
+        var existingPhoneBarber = await _context.Barbers.Find(b => b.Phone == dto.Phone).AnyAsync();
+
+        if (existingBarber)
+        {
+            throw new Exception("There is already a barber with that Email.");
+        }
+
+        if (existingPhoneBarber)
+        {
+            throw new Exception("There is already a barber with that Email.");
+        }
+
+        return true;
     }
 }

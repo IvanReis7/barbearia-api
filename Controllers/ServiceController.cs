@@ -44,12 +44,13 @@ public class ServiceController : ControllerBase
 
     [Authorize]
     [HttpGet]
-    public async Task<List<ServiceResponseDto>> GetServices()
+    public async Task<IActionResult> GetServices()
     {
         try
         {
             var userIdLogged = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            return await _service.GetServices(userIdLogged);
+            var services = await _service.GetServices(userIdLogged);
+            return Ok(services);
         }
         catch (Exception e)
         {

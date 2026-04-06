@@ -6,6 +6,7 @@ using WebApi.Data;
 using WebApi.DTOs;
 using WebApi.DTOs.Response;
 using WebApi.Models;
+using WebApi.Services.Auth;
 
 namespace WebApi.Services;
 
@@ -13,11 +14,13 @@ public class ServiceManagerService
 {
     private readonly MongoContext _context;
     private readonly BarbershopService _barbershopService;
+    private readonly AuthService _authService;
 
-    public ServiceManagerService(MongoContext context, BarbershopService barbershopService)
+    public ServiceManagerService(MongoContext context, BarbershopService barbershopService, AuthService authService)
     {
         _context = context;
         _barbershopService = barbershopService;
+        _authService = authService;
     }
 
     public async Task<Service> CreateService([FromBody] CreateServiceDto dto, string userIdLogged)
@@ -66,11 +69,11 @@ public class ServiceManagerService
         Console.WriteLine("============== DEBUG ==============");
         Console.WriteLine($"UserId: {userId}");
 
-        var isOwner = await ValidateUserIsOwner(userId);
-
+        var isOwner = await _authService.ValidateUserIsOwner(userId);
+        Console.WriteLine($"isOwner: {isOwner}");
         if (isOwner)
         {
-            var barbershop = await _context.Barbershop
+            var barbershop = await _context.Barbershops
                 .Find(b => b.OwnerUserId == userId)
                 .FirstOrDefaultAsync();
 
@@ -106,12 +109,5 @@ public class ServiceManagerService
                 Price = s.Price
             })
             .ToListAsync();
-    }
-
-    public async Task<bool> ValidateUserIsOwner(string? idUser)
-    {
-        return await _context.Users
-            .Find(u => u.Id == idUser && u.Role == "Owner")
-            .AnyAsync();
     }
 }

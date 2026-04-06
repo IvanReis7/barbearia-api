@@ -1,10 +1,14 @@
 
 
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using WebApi.Config;
 using WebApi.DTOs.Auth;
 using WebApi.Services.Auth;
+using WebApi.DTOs;
+using System.Security.Claims;
+using WebApi.Services;
 
 namespace WebApi.Controllers.Auth;
 
@@ -18,7 +22,7 @@ public class AuthController : ControllerBase
     public AuthController(AuthService service, IOptions<JwtSettings> jwtOptions)
     {
         _service = service;
-        _jwtSettings = jwtOptions.Value;
+        _jwtSettings = jwtOptions.Value;;
     }
 
     [HttpPost("register")]
@@ -66,5 +70,30 @@ public class AuthController : ControllerBase
             token
         });
     }
+    
+    [Authorize]
+    [HttpPost("create-professional")]
+    public async Task<IActionResult> CreateProfessional([FromBody] CreateNewBarberDto dto)
+    {
+        try
+        {
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            await _service.CreateNewBarberForBarbershop(dto, userId);
+            return Ok(new
+            {
+                type = "success",
+                message = "Barber created successfully"
+            });
+        }
+        catch (Exception e)
+        {
+            return BadRequest(new
+            {
+                message = e.Message
+            });
+        }
+
+    }
+    
 
 }
