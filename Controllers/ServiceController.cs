@@ -26,7 +26,7 @@ public class ServiceController : ControllerBase
         try
         {
             var userIdLogged = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            await _service.CreateService(dto,userIdLogged);
+            await _service.CreateService(dto, userIdLogged);
             return Ok(new
             {
                 type = "success",
@@ -41,13 +41,24 @@ public class ServiceController : ControllerBase
             });
         }
     }
-    
+
     [Authorize]
     [HttpGet]
     public async Task<List<ServiceResponseDto>> GetServices()
     {
-        var userIdLogged = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-        return await _service.GetServices(userIdLogged);
+        try
+        {
+            var userIdLogged = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            return await _service.GetServices(userIdLogged);
+        }
+        catch (Exception e)
+        {
+
+            return BadRequest(new
+            {
+                message = e.Message
+            });
+        }
     }
-    
+
 }

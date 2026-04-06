@@ -20,11 +20,6 @@ public class ServiceManagerService
         _barbershopService = barbershopService;
     }
 
-    // public async Task<List<Service>> GetServices()
-    // {
-    //     var services = _context.Services
-    // }
-
     public async Task<Service> CreateService([FromBody] CreateServiceDto dto, string userIdLogged)
     {
         await ValidateIfTheServiceExists(dto, userIdLogged);
@@ -68,21 +63,55 @@ public class ServiceManagerService
 
     public async Task<List<ServiceResponseDto>> GetServices(string? userId)
     {
-        var berber = await _context.Barbers.Find(b => b.UserId == userId).FirstOrDefaultAsync();
-        if (berber == null)
+        Console.WriteLine("============== DEBUG ==============");
+        Console.WriteLine($"UserId: {userId}");
+
+        var isOwner = await ValidateUserIsOwner(userId);
+
+        if (isOwner)
         {
-            throw new Exception("unidentified barber");
+            var barbershop = await _context.Barbershop
+                .Find(b => b.OwnerUserId == userId)
+                .FirstOrDefaultAsync();
+
+            if (barbershop == null)
+                throw new Exception("Barbershop not found");
+
+            return await _context.Services
+                .Find(s => s.BarbershopId == barbershop.Id)
+                .Project(s => new ServiceResponseDto
+                {
+                    Id = s.Id,
+                    Name = s.Name,
+                    Duracao = s.Duracao,
+                    Price = s.Price
+                })
+                .ToListAsync();
         }
 
-        var services = await _context.Services.Find(s => s.BarberIds.Contains(userId)).ToListAsync();
+        var barber = await _context.Barbers
+            .Find(b => b.UserId == userId)
+            .FirstOrDefaultAsync();
 
-        return services.Select(s => new ServiceResponseDto
+        if (barber == null)
+            throw new Exception("Barber not found");
+
+        return await _context.Services
+            .Find(s => s.BarberIds.Contains(barber.Id))
+            .Project(s => new ServiceResponseDto
             {
                 Id = s.Id,
                 Name = s.Name,
                 Duracao = s.Duracao,
                 Price = s.Price
             })
-            .ToList();
+            .ToListAsync();
+    }
+
+    public async Task<bool> ValidateUserIsOwner(string? idUser)
+    {
+        return await _context.Users
+            .Find(u => u.Id == idUser && u.Role == "Owner")
+            .AnyAsync();
     }
 }

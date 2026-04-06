@@ -58,16 +58,16 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hc
 
 // Auth
 ###
-POST https://localhost:7232/api/auth/login
+POST http://localhost:5001/api/auth/login
 Content-Type: application/json
 
 {
-  "email": "fe@gmail.com",
-  "password": "Ivanxp55@"
+  "email": "ivan@gmail.com",
+  "password": "ivanXp55"
 }
 
 ###
-POST https://localhost:7232/api/auth/register
+POST http://localhost:5001/api/auth/register
 Content-Type: application/json
 
 {
@@ -104,3 +104,24 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hc
   "Duracao": "00:30:00",
   "BarberIds":["69cad5cc4f7240c1fb0f9f35"]
 }
+
+
+###
+POST http://localhost:5001/api/service/CreateService
+Content-Type: application/json
+Authorization: bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjY5ZDJiYmQxYzk2Y2JkNzdlMjRjNmMyZCIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL2VtYWlsYWRkcmVzcyI6Iml2YW5AZ21haWwuY29tIiwiaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS93cy8yMDA4LzA2L2lkZW50aXR5L2NsYWltcy9yb2xlIjoiT3duZXIiLCJiYXJiZXJzaG9wSWQiOiI2OWQyZDJmZGFlNDEzN2JlOTY4NmM3NjQiLCJleHAiOjE3NzU0MzIxMzAsImlzcyI6IkJhcmJlckFwaSIsImF1ZCI6IkJhcmJlckFwaSJ9.S8Sw9-Z6jp1fDlFQkUi4Y1YCX2wsQF2jjCGtRbZnRtY
+
+{
+  "name": "Corte de Cabelo",
+  "price": 30.50,
+  "duracao": "00:30:00",
+  "barberIds": [
+  ]
+}
+
+
+###
+GET http://localhost:5001/api/service
+Content-Type: application/json
+Authorization: bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjY5ZDJiYmQxYzk2Y2JkNzdlMjRjNmMyZCIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL2VtYWlsYWRkcmVzcyI6Iml2YW5AZ21haWwuY29tIiwiaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS93cy8yMDA4LzA2L2lkZW50aXR5L2NsYWltcy9yb2xlIjoiT3duZXIiLCJiYXJiZXJzaG9wSWQiOiI2OWQyZDJmZGFlNDEzN2JlOTY4NmM3NjQiLCJleHAiOjE3NzU0NDkwNzgsImlzcyI6IkJhcmJlckFwaSIsImF1ZCI6IkJhcmJlckFwaSJ9.M1WILjePqpGPeyb-c_ciLGHZxenUfWFpjtM8tsImFsU
+

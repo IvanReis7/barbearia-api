@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  barbearia_api:
+    build: .
+    container_name: barbearia_api
+    ports:
+      - "5001:80"
+    depends_on:
+      - barbearia_mongo
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - MongoSettings__ConnectionString=mongodb://barbearia_mongo:27017
+      - MongoSettings__DatabaseName=BarbeariaDB
+
+  barbearia_mongo:
+    image: mongo:7
+    container_name: barbearia_mongo
+    ports:
+      - "27018:27017"
+    volumes:
+      - barbearia_mongo_data:/data/db
+
+volumes:
+  barbearia_mongo_data:
